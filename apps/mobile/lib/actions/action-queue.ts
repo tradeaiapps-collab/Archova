@@ -13,6 +13,8 @@ export { isOfflineError };
 export type ActionKind =
   | 'submittal.respond'
   | 'rfi.respond'
+  | 'commitment.approve'
+  | 'commitment.reject'
   | 'timesheet.submit'
   | 'timesheet.approve'
   | 'timesheet.reject'
