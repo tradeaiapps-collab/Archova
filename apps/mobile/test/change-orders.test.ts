@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { ApiClient } from '@archova/api-client';
 import { migrate } from '../lib/db';
 import { ActionQueue, type QueuedAction } from '../lib/actions/action-queue';
@@ -10,11 +10,15 @@ import {
   filterRows,
   historyOf,
   labelOf,
+  loadChangeOrders,
   moneyText,
   summarise,
-} from '../features/change-orders/format';
-import { loadChangeOrders } from '../features/change-orders/commands';
+} from '../features/change-orders';
 import { nodeSqlDriver } from './support/node-sql';
+
+vi.mock('../features/change-orders/screens/ChangeOrdersScreen', () => ({}));
+vi.mock('../features/change-orders/screens/ChangeOrderScreen', () => ({}));
+vi.mock('../features/change-orders/screens/ChangeOrderNewScreen', () => ({}));
 
 interface Call {
   method: string;
