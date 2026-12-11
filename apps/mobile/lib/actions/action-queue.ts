@@ -33,7 +33,8 @@ export type ActionKind =
   | 'changeOrder.submit'
   | 'changeOrder.approve'
   | 'changeOrder.reject'
-  | 'changeOrder.withdraw';
+  | 'changeOrder.withdraw'
+  | 'dashboardCards.save';
 
 export interface QueuedAction {
   id: string;

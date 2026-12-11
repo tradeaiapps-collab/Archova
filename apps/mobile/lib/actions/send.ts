@@ -29,6 +29,15 @@ export function createActionSender(
       case 'changeOrder.withdraw':
         await sendChangeOrderAction(api, orgId, a);
         return;
+      case 'dashboardCards.save':
+        // Replaces the whole choice, so replaying it twice or after a newer save is harmless: the last one wins.
+        unwrap(
+          await api.PUT('/v1/orgs/{orgId}/projects/{projectId}/dashboard-cards', {
+            params: { path: base },
+            body: { cardIds: Array.isArray(p.cardIds) ? p.cardIds.map(String) : [] },
+          }),
+        );
+        return;
       case 'submittal.respond':
         unwrap(
           await api.POST(

@@ -158,6 +158,14 @@ export const MIGRATIONS: readonly string[] = [
     saved_at   TEXT NOT NULL
   ) WITHOUT ROWID;
   `,
+  // 11: the cards the person ticked in the card library on each project, so the library opens with no signal.
+  `
+  CREATE TABLE project_cards_cache (
+    project_id TEXT PRIMARY KEY,
+    payload    TEXT NOT NULL,
+    saved_at   TEXT NOT NULL
+  ) WITHOUT ROWID;
+  `,
 ];
 
 export async function migrate(db: SqlDatabase): Promise<void> {

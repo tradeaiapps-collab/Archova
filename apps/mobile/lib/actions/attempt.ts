@@ -53,4 +53,5 @@ export const ACTION_TEXT: Record<ActionKind, string> = {
   'changeOrder.approve': 'Approve change order',
   'changeOrder.reject': 'Reject change order',
   'changeOrder.withdraw': 'Withdraw change order',
+  'dashboardCards.save': 'Dashboard cards',
 };

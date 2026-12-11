@@ -29,6 +29,7 @@ export type ToolId =
   | 'photos'
   | 'permits'
   | 'changeOrders'
+  | 'projectCards'
   | 'environment'
   | 'ownerPortal';
 
@@ -197,6 +198,12 @@ export const TOOLS: readonly ToolDef[] = [
     label: 'Change orders',
     icon: ['M4 7h12', 'M12 3l4 4-4 4', 'M20 17H8', 'M12 13l-4 4 4 4'],
     route: mobileRoutes.changeOrders,
+  },
+  {
+    id: 'projectCards',
+    label: 'Card library',
+    icon: ['M4 4h7v7H4z', 'M13 4h7v7h-7z', 'M4 13h7v7H4z', 'M16.5 13v7', 'M13 16.5h7'],
+    route: mobileRoutes.projectCards,
   },
   {
     id: 'permits',
