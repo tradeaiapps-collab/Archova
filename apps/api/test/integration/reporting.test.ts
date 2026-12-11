@@ -149,6 +149,57 @@ describe('Portfolio dashboard', () => {
   });
 });
 
+describe('Project dashboard cards', () => {
+  it("gives one project's counts like the portfolio does, and is staff only", async () => {
+    const s = await setup();
+    const base = `${s.root}/projects/${s.a.id}`;
+    const res = await s.pm.browser.get(`${base}/dashboard-summary`);
+    expect(res.statusCode).toBe(200);
+    const row = res.json().project as Portfolio['projects'][number];
+    const portfolio = (await s.pm.browser.get(`${s.root}/portfolio`)).json() as Portfolio;
+    expect(row).toEqual(portfolio.projects.find((x) => x.id === s.a.id));
+    expect(row).toMatchObject({ name: 'Alpha Tower', rfis: { open: 2, overdue: 1 } });
+    // Another project's numbers never come back for this one.
+    const other = (await s.pm.browser.get(`${s.root}/projects/${s.b.id}/dashboard-summary`)).json()
+      .project as Portfolio['projects'][number];
+    expect(other).toMatchObject({ name: 'Bravo Lofts', defects: { open: 1, overdue: 1 } });
+    // A subcontractor on the project is not builder staff.
+    expect((await s.sub.browser.get(`${base}/dashboard-summary`)).statusCode).toBe(403);
+    expect(
+      (
+        await s.pm.browser.get(
+          `${s.root}/projects/prj_0000000000000000000000000A/dashboard-summary`,
+        )
+      ).statusCode,
+    ).toBe(404);
+  });
+
+  it("saves each person's own cards per project, replaces them whole, and refuses bad ids", async () => {
+    const s = await setup();
+    const a = `${s.root}/projects/${s.a.id}/dashboard-cards`;
+    const b = `${s.root}/projects/${s.b.id}/dashboard-cards`;
+    expect((await s.pm.browser.get(a)).json()).toEqual({ cardIds: null, updatedAt: null });
+    const saved = await s.pm.browser.put(a, {
+      cardIds: ['rfis_open', 'project_health', 'rfis_open'],
+    });
+    expect(saved.statusCode).toBe(200);
+    expect(saved.json().cardIds).toEqual(['rfis_open', 'project_health']);
+    expect((await s.pm.browser.get(a)).json().cardIds).toEqual(['rfis_open', 'project_health']);
+    // Another project is separate; an empty choice is a choice, not "never chose".
+    expect((await s.pm.browser.get(b)).json().cardIds).toBeNull();
+    expect((await s.pm.browser.put(a, { cardIds: [] })).json().cardIds).toEqual([]);
+    expect((await s.pm.browser.get(a)).json().cardIds).toEqual([]);
+    // Another person's choice is theirs: the subcontractor cannot read the dashboard, and the pm's row is untouched.
+    expect((await s.sub.browser.put(a, { cardIds: ['x'] })).statusCode).toBe(200);
+    expect((await s.pm.browser.get(a)).json().cardIds).toEqual([]);
+    expect((await s.pm.browser.put(a, { cardIds: ['Bad Id'] })).statusCode).toBe(422);
+    expect(
+      (await s.pm.browser.put(a, { cardIds: Array.from({ length: 61 }, (_, i) => `c${i}`) }))
+        .statusCode,
+    ).toBe(422);
+  });
+});
+
 describe('Report builder', () => {
   const config = (over: Record<string, unknown> = {}) => ({
     source: 'rfis',

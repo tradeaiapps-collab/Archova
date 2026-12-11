@@ -4783,6 +4783,19 @@ export const CreateProjectRiskParams = z.object({
   "projectId": z.string().regex(new RegExp("^prj_[0-9A-Za-z]{26}$")),
 });
 export const CreateProjectRiskBody = s.CreateProjectRiskRequestSchema;
+export const GetProjectDashboardSummaryParams = z.object({
+  "orgId": z.string().regex(new RegExp("^org_[0-9A-Za-z]{26}$")),
+  "projectId": z.string().regex(new RegExp("^prj_[0-9A-Za-z]{26}$")),
+});
+export const GetProjectDashboardCardsParams = z.object({
+  "orgId": z.string().regex(new RegExp("^org_[0-9A-Za-z]{26}$")),
+  "projectId": z.string().regex(new RegExp("^prj_[0-9A-Za-z]{26}$")),
+});
+export const SaveProjectDashboardCardsParams = z.object({
+  "orgId": z.string().regex(new RegExp("^org_[0-9A-Za-z]{26}$")),
+  "projectId": z.string().regex(new RegExp("^prj_[0-9A-Za-z]{26}$")),
+});
+export const SaveProjectDashboardCardsBody = s.SaveProjectDashboardCardsRequestSchema;
 export const GetProjectRiskSummaryParams = z.object({
   "orgId": z.string().regex(new RegExp("^org_[0-9A-Za-z]{26}$")),
   "projectId": z.string().regex(new RegExp("^prj_[0-9A-Za-z]{26}$")),
@@ -15658,6 +15671,42 @@ export const operations = {
     params: CreateProjectRiskParams,
     query: null,
     body: CreateProjectRiskBody,
+  },
+  getProjectDashboardSummary: {
+    method: 'GET',
+    path: '/v1/orgs/{orgId}/projects/{projectId}/dashboard-summary',
+    module: "platform",
+    auth: "required",
+    permission: "reporting.project_dashboard.read",
+    internal: false,
+    contentType: null,
+    params: GetProjectDashboardSummaryParams,
+    query: null,
+    body: null,
+  },
+  getProjectDashboardCards: {
+    method: 'GET',
+    path: '/v1/orgs/{orgId}/projects/{projectId}/dashboard-cards',
+    module: "platform",
+    auth: "required",
+    permission: "reporting.project_dashboard.manage",
+    internal: false,
+    contentType: null,
+    params: GetProjectDashboardCardsParams,
+    query: null,
+    body: null,
+  },
+  saveProjectDashboardCards: {
+    method: 'PUT',
+    path: '/v1/orgs/{orgId}/projects/{projectId}/dashboard-cards',
+    module: "platform",
+    auth: "required",
+    permission: "reporting.project_dashboard.manage",
+    internal: false,
+    contentType: "application/json",
+    params: SaveProjectDashboardCardsParams,
+    query: null,
+    body: SaveProjectDashboardCardsBody,
   },
   getProjectRiskSummary: {
     method: 'GET',

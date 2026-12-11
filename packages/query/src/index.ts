@@ -92,6 +92,7 @@ export type ProjectTool =
   | 'owner-invoices'
   | 'cost-forecast'
   | 'change-orders'
+  | 'project-cards'
   | 'tm-tickets'
   | 'budget';
 

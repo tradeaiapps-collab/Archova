@@ -81,7 +81,7 @@ export function ChangeOrdersScreen() {
   const [creating, setCreating] = useState(false);
   usePublishAssistantScope({ projectId: project.projectId });
 
-  const rows = list.data ?? [];
+  const rows = useMemo(() => list.data ?? [], [list.data]);
   const status = STATUSES.includes(params.status as ChangeOrderStatus)
     ? (params.status as ChangeOrderStatus)
     : '';

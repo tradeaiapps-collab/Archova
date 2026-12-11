@@ -10309,6 +10309,17 @@ export const ProjectCashflowSchema = z.object({
 });
 export type ProjectCashflow = z.infer<typeof ProjectCashflowSchema>;
 
+export const ProjectDashboardCardsSchema = z.object({
+  "cardIds": z.array(z.string().regex(new RegExp("^[a-z][a-z0-9_]{0,63}$"))).nullable(),
+  "updatedAt": z.string().datetime({ offset: true }).nullable(),
+});
+export type ProjectDashboardCards = z.infer<typeof ProjectDashboardCardsSchema>;
+
+export const ProjectDashboardSummarySchema = z.object({
+  "project": PortfolioProjectSchema,
+});
+export type ProjectDashboardSummary = z.infer<typeof ProjectDashboardSummarySchema>;
+
 export const ProjectLocationSchema = z.object({
   "id": z.string(),
   "name": z.string(),
@@ -11432,6 +11443,11 @@ export const SaveInductionDraftRequestSchema = z.object({
   "aiSuggestionId": z.string().regex(new RegExp("^ais_[0-9A-Za-z]{26}$")).optional(),
 }).strict();
 export type SaveInductionDraftRequest = z.infer<typeof SaveInductionDraftRequestSchema>;
+
+export const SaveProjectDashboardCardsRequestSchema = z.object({
+  "cardIds": z.array(z.string().regex(new RegExp("^[a-z][a-z0-9_]{0,63}$"))).max(60),
+}).strict();
+export type SaveProjectDashboardCardsRequest = z.infer<typeof SaveProjectDashboardCardsRequestSchema>;
 
 export const SaveRetentionTermsRequestSchema = z.object({
   "practicalCompletionOn": z.string().date().nullable().optional(),

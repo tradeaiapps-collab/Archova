@@ -14507,6 +14507,51 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/orgs/{orgId}/projects/{projectId}/dashboard-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+                projectId: components["parameters"]["ProjectId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * What is open and overdue on one project, for its dashboard cards.
+         * @description The same row the portfolio shows for the project, counted only from what the caller may read on it: a tool the
+         *     caller cannot read shows `restricted` and counts nothing. Builder staff only.
+         */
+        get: operations["getProjectDashboardSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/orgs/{orgId}/projects/{projectId}/dashboard-cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+                projectId: components["parameters"]["ProjectId"];
+            };
+            cookie?: never;
+        };
+        /** The cards the caller chose from the card library for this project. `cardIds` is null until they choose. */
+        get: operations["getProjectDashboardCards"];
+        /** Save the caller's own choice of cards for this project, replacing the earlier one. */
+        put: operations["saveProjectDashboardCards"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/orgs/{orgId}/projects/{projectId}/risks/summary": {
         parameters: {
             query?: never;
@@ -18040,6 +18085,17 @@ export interface components {
             mitigation?: string;
             /** Format: date */
             reviewDate?: string | null;
+        };
+        ProjectDashboardSummary: {
+            project: components["schemas"]["PortfolioProject"];
+        };
+        ProjectDashboardCards: {
+            cardIds: string[] | null;
+            /** Format: date-time */
+            updatedAt: string | null;
+        };
+        SaveProjectDashboardCardsRequest: {
+            cardIds: string[];
         };
         ProjectRiskSummary: {
             /**
@@ -54203,6 +54259,82 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProjectRisk"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getProjectDashboardSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+                projectId: components["parameters"]["ProjectId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDashboardSummary"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getProjectDashboardCards: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+                projectId: components["parameters"]["ProjectId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDashboardCards"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    saveProjectDashboardCards: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+                projectId: components["parameters"]["ProjectId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveProjectDashboardCardsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDashboardCards"];
                 };
             };
             default: components["responses"]["Problem"];

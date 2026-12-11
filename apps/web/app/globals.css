@@ -5148,3 +5148,98 @@ fieldset.worker-card > legend {
   width: 100%;
   text-decoration: none;
 }
+
+/* Project dashboard cards and the card library (project home). */
+.pcards__grid,
+.pcards__library {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 768px) {
+  .pcards__grid,
+  .pcards__library {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pcard--wide {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 1280px) {
+  .pcards__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.pcard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--c-border-divider);
+  border-radius: var(--radius-md);
+}
+.pcard__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.pcard__title {
+  margin: 0;
+  font-size: var(--font-md);
+  font-weight: 600;
+}
+.pcard__muted {
+  margin: 0;
+  color: var(--c-text-secondary);
+  font-size: var(--font-sm);
+}
+.pcard__reason {
+  color: var(--c-text-secondary);
+}
+.pcard__score {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.pcard__score-value {
+  font-size: var(--font-xl, 1.5rem);
+  font-weight: 700;
+}
+.pcard__score-of {
+  font-size: var(--font-md);
+  font-weight: 400;
+  color: var(--c-text-secondary);
+}
+.pcard__preview {
+  min-width: 0;
+}
+.pcards__filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+@media (min-width: 768px) {
+  .pcards__filters {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+/* Cards are narrow: stack each bar's label above its track so the track keeps its width. */
+.pcard .ac-bars__group {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+}
+.pcard .ac-tonebars__item {
+  grid-template-columns: minmax(0, 1fr) 2.5rem;
+}
+.pcard .ac-tonebars__label {
+  grid-column: 1 / -1;
+}
+.pcard .ac-tonebars__item .ac-bars__track {
+  grid-column: 1;
+}

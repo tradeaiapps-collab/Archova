@@ -14,13 +14,14 @@ function useApi() {
 
 const KEY = 'change-orders';
 
-export function useChangeOrderList() {
+export function useChangeOrderList(options?: { enabled?: boolean }) {
   const api = useApi();
   const { orgId } = useCurrentOrg();
   const { projectId } = useCurrentProject();
   return useQuery({
     queryKey: queryKeys.toolList(orgId, projectId, KEY, {}),
     queryFn: () => api.list(projectId),
+    enabled: options?.enabled ?? true,
   });
 }
 

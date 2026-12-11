@@ -22,6 +22,7 @@ import type { IncidentAnalyticsService } from '../application/incident-analytics
 import type { RiskRegisterService } from '../application/risk-register';
 import type { EvidencePackService } from '../application/evidence-pack';
 import type { ReportsService } from '../application/reports';
+import type { ProjectCardsService } from '../application/projectCards';
 
 export function reportingRoutes(
   database: Database,
@@ -38,6 +39,7 @@ export function reportingRoutes(
   riskRegister: RiskRegisterService,
   incidentAnalytics: IncidentAnalyticsService,
   evidencePack: EvidencePackService,
+  projectCards: ProjectCardsService,
 ) {
   const tx = <T>(input: { tenant: TenantContext | null }, fn: (s: TenantScope) => Promise<T>) =>
     database.withTenantTx(requireTenant(input), fn);
@@ -97,6 +99,23 @@ export function reportingRoutes(
         riskRegister.list(s, project(input.params), input.query?.status),
       ),
     }),
+    getProjectDashboardSummary: async (input) => ({
+      status: 200,
+      body: { project: await read(input, (s) => portfolio.getProject(s, project(input.params))) },
+    }),
+    getProjectDashboardCards: async (input) => {
+      const r = await read(input, (s) => projectCards.get(s, project(input.params)));
+      return {
+        status: 200,
+        body: { cardIds: r.cardIds, updatedAt: r.updatedAt?.toISOString() ?? null },
+      };
+    },
+    saveProjectDashboardCards: async (input) => {
+      const r = await tx(input, (s) =>
+        projectCards.save(s, project(input.params), input.body.cardIds),
+      );
+      return { status: 200, body: { cardIds: r.cardIds, updatedAt: r.updatedAt.toISOString() } };
+    },
     getProjectRiskSummary: async (input) => ({
       status: 200,
       body: await read(input, (s) => riskRegister.summary(s, project(input.params))),

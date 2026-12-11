@@ -7,6 +7,7 @@ import { webRoutes } from '@archova/routes';
 import { usePublishAssistantScope } from '@/features/assistant';
 import { AnnouncementsCard } from '@/features/announcements';
 import { BookmarksCard } from '@/features/bookmarks';
+import { ProjectCardsSection } from '@/features/project-cards';
 import { RecentsCard } from '@/features/recents';
 import { ConversationsCard } from '@/features/conversations';
 import { KeyDatesCard } from '@/features/schedule';
@@ -108,6 +109,9 @@ export function ProjectDetailScreen({ projectId }: { projectId: string }) {
           canEdit={canEditProject}
         />
         <ErrorAlert error={updateProject.error} title="We couldn't change the project photo" />
+      </div>
+      <div className="project-overview__below">
+        <ProjectCardsSection projectId={projectId} timeZone={p.timezone} />
       </div>
       <div className="project-overview project-overview--spaced">
         <div className="project-overview__col">

@@ -17,12 +17,17 @@ export function useRfisSource(): RfisSource {
   return useMemo(() => (previewDataOnly ? previewSource : createRfisApi(orgId)), [orgId]);
 }
 
-export function useRfiList(projectId: string, filters: RfiFilters) {
+export function useRfiList(
+  projectId: string,
+  filters: RfiFilters,
+  options?: { enabled?: boolean },
+) {
   const rfisSource = useRfisSource();
   const { orgId } = useCurrentOrg();
   return useQuery({
     queryKey: queryKeys.toolList(orgId, projectId, 'rfis', { ...filters }),
     queryFn: () => rfisSource.list(projectId, filters),
+    enabled: options?.enabled ?? true,
   });
 }
 

@@ -21,13 +21,14 @@ export function useDefectsSource(): DefectsSource {
   return useMemo(() => (previewDataOnly ? previewSource : createDefectsApi(orgId)), [orgId]);
 }
 
-export function useDefectList(filters: DefectFilters) {
+export function useDefectList(filters: DefectFilters, options?: { enabled?: boolean }) {
   const defectsSource = useDefectsSource();
   const { orgId } = useCurrentOrg();
   const { projectId } = useCurrentProject();
   return useQuery({
     queryKey: queryKeys.toolList(orgId, projectId, 'defects', { ...filters }),
     queryFn: () => defectsSource.list(projectId, filters),
+    enabled: options?.enabled ?? true,
   });
 }
 
