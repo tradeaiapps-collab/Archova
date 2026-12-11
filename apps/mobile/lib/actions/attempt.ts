@@ -32,6 +32,8 @@ export async function attemptOrQueue(
 export const ACTION_TEXT: Record<ActionKind, string> = {
   'submittal.respond': 'Submittal response',
   'rfi.respond': 'RFI response',
+  'commitment.approve': 'Approve commitment',
+  'commitment.reject': 'Reject commitment',
   'timesheet.submit': 'Submit timesheet',
   'timesheet.approve': 'Approve timesheet',
   'timesheet.reject': 'Reject timesheet',

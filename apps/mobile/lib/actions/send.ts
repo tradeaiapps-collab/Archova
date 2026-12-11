@@ -54,6 +54,28 @@ export function createActionSender(
           }),
         );
         return;
+      case 'commitment.approve':
+        unwrap(
+          await api.POST(
+            '/v1/orgs/{orgId}/projects/{projectId}/commitments/{commitmentId}/approve',
+            {
+              params: { path: { ...base, commitmentId: a.targetId } },
+              body: typeof p.note === 'string' && p.note ? { note: p.note } : {},
+            },
+          ),
+        );
+        return;
+      case 'commitment.reject':
+        unwrap(
+          await api.POST(
+            '/v1/orgs/{orgId}/projects/{projectId}/commitments/{commitmentId}/reject',
+            {
+              params: { path: { ...base, commitmentId: a.targetId } },
+              body: { note: String(p.note ?? '') },
+            },
+          ),
+        );
+        return;
       case 'timesheet.submit':
         unwrap(
           await api.POST('/v1/orgs/{orgId}/projects/{projectId}/timesheets/{timesheetId}/submit', {

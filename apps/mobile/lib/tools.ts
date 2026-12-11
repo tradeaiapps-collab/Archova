@@ -18,6 +18,7 @@ export type ToolId =
   | 'specifications'
   | 'submittals'
   | 'rfis'
+  | 'commitments'
   | 'toolbox'
   | 'pretask'
   | 'swms'
@@ -142,6 +143,12 @@ export const TOOLS: readonly ToolDef[] = [
       'M12 17v.01',
     ],
     route: mobileRoutes.rfis,
+  },
+  {
+    id: 'commitments',
+    label: 'Commitments',
+    icon: ['M5 3h10l4 4v14H5z', 'M15 3v4h4', 'M8 13h8', 'M8 17h5', 'M9 9h3'],
+    route: mobileRoutes.commitments,
   },
   {
     id: 'toolbox',
