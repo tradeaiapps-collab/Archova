@@ -4424,6 +4424,27 @@ export const AdjustBudgetLineParams = z.object({
   "lineId": z.string().regex(new RegExp("^bln_[0-9A-Za-z]{26}$")),
 });
 export const AdjustBudgetLineBody = s.AdjustBudgetLineRequestSchema;
+export const ListProjectVariationsParams = z.object({
+  "orgId": z.string().regex(new RegExp("^org_[0-9A-Za-z]{26}$")),
+  "projectId": z.string().regex(new RegExp("^prj_[0-9A-Za-z]{26}$")),
+});
+export const ListVariationFilesParams = z.object({
+  "orgId": z.string().regex(new RegExp("^org_[0-9A-Za-z]{26}$")),
+  "projectId": z.string().regex(new RegExp("^prj_[0-9A-Za-z]{26}$")),
+  "variationId": z.string().regex(new RegExp("^var_[0-9A-Za-z]{26}$")),
+});
+export const AttachVariationFileParams = z.object({
+  "orgId": z.string().regex(new RegExp("^org_[0-9A-Za-z]{26}$")),
+  "projectId": z.string().regex(new RegExp("^prj_[0-9A-Za-z]{26}$")),
+  "variationId": z.string().regex(new RegExp("^var_[0-9A-Za-z]{26}$")),
+});
+export const AttachVariationFileBody = s.AttachVariationFileRequestSchema;
+export const RemoveVariationFileParams = z.object({
+  "orgId": z.string().regex(new RegExp("^org_[0-9A-Za-z]{26}$")),
+  "projectId": z.string().regex(new RegExp("^prj_[0-9A-Za-z]{26}$")),
+  "variationId": z.string().regex(new RegExp("^var_[0-9A-Za-z]{26}$")),
+  "fileId": z.string().regex(new RegExp("^fil_[0-9A-Za-z]{26}$")),
+});
 export const GetVariationParams = z.object({
   "orgId": z.string().regex(new RegExp("^org_[0-9A-Za-z]{26}$")),
   "projectId": z.string().regex(new RegExp("^prj_[0-9A-Za-z]{26}$")),
@@ -14881,6 +14902,54 @@ export const operations = {
     params: AdjustBudgetLineParams,
     query: null,
     body: AdjustBudgetLineBody,
+  },
+  listProjectVariations: {
+    method: 'GET',
+    path: '/v1/orgs/{orgId}/projects/{projectId}/variations',
+    module: "financials",
+    auth: "required",
+    permission: "financials.contracts.read",
+    internal: false,
+    contentType: null,
+    params: ListProjectVariationsParams,
+    query: null,
+    body: null,
+  },
+  listVariationFiles: {
+    method: 'GET',
+    path: '/v1/orgs/{orgId}/projects/{projectId}/variations/{variationId}/files',
+    module: "financials",
+    auth: "required",
+    permission: "financials.contracts.read",
+    internal: false,
+    contentType: null,
+    params: ListVariationFilesParams,
+    query: null,
+    body: null,
+  },
+  attachVariationFile: {
+    method: 'POST',
+    path: '/v1/orgs/{orgId}/projects/{projectId}/variations/{variationId}/files',
+    module: "financials",
+    auth: "required",
+    permission: "financials.variations.manage",
+    internal: false,
+    contentType: "application/json",
+    params: AttachVariationFileParams,
+    query: null,
+    body: AttachVariationFileBody,
+  },
+  removeVariationFile: {
+    method: 'DELETE',
+    path: '/v1/orgs/{orgId}/projects/{projectId}/variations/{variationId}/files/{fileId}',
+    module: "financials",
+    auth: "required",
+    permission: "financials.variations.manage",
+    internal: false,
+    contentType: null,
+    params: RemoveVariationFileParams,
+    query: null,
+    body: null,
   },
   getVariation: {
     method: 'GET',

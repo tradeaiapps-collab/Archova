@@ -2535,6 +2535,103 @@ describe('Change events', () => {
   });
 });
 
+describe('Change orders (project-wide variations and files)', () => {
+  it('lists variations across contracts with claimed amounts, attaches project files, and is staff only', async () => {
+    const s = await setup('NSW');
+    const post = (path: string, body?: unknown) => s.pm.browser.post(`${s.base}/${path}`, body);
+    const mk = async (title: string, payee?: string) =>
+      (
+        await post('contracts', {
+          ...contractBody(payee),
+          title,
+          sov: [{ code: 'E1', description: 'Rough-in', value: '100000.00' }],
+        })
+      ).json().contract;
+    const c1 = await mk('Electrical', s.subCo.companyId);
+    const c2 = await mk('Plumbing');
+    const ce = (
+      await post('change-events', { title: 'Slab moved', reason: 'design_change' })
+    ).json();
+    const v1 = (
+      await post(`contracts/${c1.id}/variations`, {
+        title: 'Extra circuits',
+        amount: '5000.00',
+        timeImpactDays: 4,
+        changeEventId: ce.id,
+      })
+    ).json();
+    const v2 = (
+      await post(`contracts/${c2.id}/variations`, { title: 'Extra taps', amount: '900.50' })
+    ).json();
+
+    const list = await s.pm.browser.get(`${s.base}/variations`);
+    expect(list.statusCode).toBe(200);
+    const data = list.json().data as Array<Record<string, unknown>>;
+    expect(data).toHaveLength(2);
+    const first = data.find((d) => d.id === v1.id)!;
+    expect(first).toMatchObject({
+      contractTitle: 'Electrical',
+      contractNumber: c1.number,
+      changeEventNumber: 1,
+      changeEventTitle: 'Slab moved',
+      timeImpactDays: 4,
+      claimedToDate: '0.00',
+      fileCount: 0,
+    });
+    expect(data.find((d) => d.id === v2.id)).toMatchObject({
+      contractTitle: 'Plumbing',
+      changeEventNumber: null,
+    });
+
+    // Files: a ready file from this project attaches once; a second attach is a no-op; remove takes it off.
+    const file = await uploadFile(
+      t,
+      s.pm.browser,
+      s.orgId,
+      s.base.split('/projects/')[1]!,
+      'quote.pdf',
+      'financials',
+    );
+    const fileId = file;
+    const attach = await post(`variations/${v1.id}/files`, { fileId });
+    expect(attach.statusCode).toBe(201);
+    expect((await post(`variations/${v1.id}/files`, { fileId })).statusCode).toBe(201);
+    const files = (await s.pm.browser.get(`${s.base}/variations/${v1.id}/files`)).json().data;
+    expect(files).toHaveLength(1);
+    expect(files[0].fileId).toBe(fileId);
+    const after = (await s.pm.browser.get(`${s.base}/variations`)).json().data;
+    expect(after.find((d: { id: string }) => d.id === v1.id).fileCount).toBe(1);
+    expect(
+      (await post(`variations/${v1.id}/files`, { fileId: 'fil_0000000000000000000000000A' }))
+        .statusCode,
+    ).toBeGreaterThanOrEqual(400);
+
+    // Approved ones keep their files; draft or submitted ones can drop them.
+    expect(
+      (await s.pm.browser.del(`${s.base}/variations/${v1.id}/files/${fileId}`)).statusCode,
+    ).toBe(204);
+    expect(
+      (await s.pm.browser.get(`${s.base}/variations/${v1.id}/files`)).json().data,
+    ).toHaveLength(0);
+    await post(`variations/${v1.id}/files`, { fileId });
+    await post(`variations/${v1.id}/submit`);
+    await post(`variations/${v1.id}/approve`, { note: 'ok' });
+    expect((await post(`variations/${v1.id}/files`, { fileId })).statusCode).toBe(409);
+    expect(
+      (await s.pm.browser.del(`${s.base}/variations/${v1.id}/files/${fileId}`)).statusCode,
+    ).toBe(409);
+    const approved = (await s.pm.browser.get(`${s.base}/variations`)).json().data;
+    expect(approved.find((d: { id: string }) => d.id === v1.id)).toMatchObject({
+      status: 'approved',
+      fileCount: 1,
+    });
+
+    // Subcontractors cannot read the project-wide list or the files.
+    expect((await s.sub.browser.get(`${s.base}/variations`)).statusCode).toBe(403);
+    expect((await s.sub.browser.get(`${s.base}/variations/${v1.id}/files`)).statusCode).toBe(403);
+  });
+});
+
 describe('Production tracking', () => {
   const day = (offset: number) =>
     new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);

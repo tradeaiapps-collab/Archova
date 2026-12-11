@@ -13426,6 +13426,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/orgs/{orgId}/projects/{projectId}/variations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+                projectId: components["parameters"]["ProjectId"];
+            };
+            cookie?: never;
+        };
+        /** Every variation (change order) on the project across its contracts, newest first. Builder staff only. */
+        get: operations["listProjectVariations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/orgs/{orgId}/projects/{projectId}/variations/{variationId}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+                projectId: components["parameters"]["ProjectId"];
+                variationId: components["parameters"]["VariationId"];
+            };
+            cookie?: never;
+        };
+        /** Files attached to a variation, newest first. */
+        get: operations["listVariationFiles"];
+        put?: never;
+        /** Attach a ready file from this project to a draft or submitted variation. Attaching the same file twice is a no-op. */
+        post: operations["attachVariationFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/orgs/{orgId}/projects/{projectId}/variations/{variationId}/files/{fileId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+                projectId: components["parameters"]["ProjectId"];
+                variationId: components["parameters"]["VariationId"];
+                fileId: components["parameters"]["FileId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Take a file off a draft or submitted variation. The file itself stays in the project. */
+        delete: operations["removeVariationFile"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/orgs/{orgId}/projects/{projectId}/variations/{variationId}": {
         parameters: {
             query?: never;
@@ -23716,6 +23780,30 @@ export interface components {
             defect: components["schemas"]["Defect"];
             /** @description Status history, oldest first */
             events: components["schemas"]["DefectEvent"][];
+        };
+        ProjectVariation: components["schemas"]["Variation"] & {
+            contractNumber: number;
+            contractTitle: string;
+            contractKind: string;
+            changeEventNumber: number | null;
+            changeEventTitle: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            fileCount: number;
+        };
+        ProjectVariationList: {
+            data: components["schemas"]["ProjectVariation"][];
+        };
+        VariationFile: {
+            fileId: string;
+            /** Format: date-time */
+            addedAt: string;
+        };
+        VariationFileList: {
+            data: components["schemas"]["VariationFile"][];
+        };
+        AttachVariationFileRequest: {
+            fileId: string;
         };
         /** @description Decimal AUD ex GST unless the field says otherwise. */
         FinancialsMoney: string;
@@ -52360,6 +52448,110 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["BudgetLine"];
                 };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listProjectVariations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+                projectId: components["parameters"]["ProjectId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectVariationList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listVariationFiles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+                projectId: components["parameters"]["ProjectId"];
+                variationId: components["parameters"]["VariationId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VariationFileList"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    attachVariationFile: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                orgId: components["parameters"]["OrgId"];
+                projectId: components["parameters"]["ProjectId"];
+                variationId: components["parameters"]["VariationId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttachVariationFileRequest"];
+            };
+        };
+        responses: {
+            /** @description Attached */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VariationFile"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    removeVariationFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: components["parameters"]["OrgId"];
+                projectId: components["parameters"]["ProjectId"];
+                variationId: components["parameters"]["VariationId"];
+                fileId: components["parameters"]["FileId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             default: components["responses"]["Problem"];
         };

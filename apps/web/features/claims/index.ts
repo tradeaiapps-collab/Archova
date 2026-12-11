@@ -5,4 +5,13 @@ export { ContractDetailScreen } from './screens/ContractDetailScreen';
 export { CostForecastScreen } from './screens/CostForecastScreen';
 export { ClaimsRegisterScreen } from './screens/ClaimsRegisterScreen';
 export { ClaimDetailScreen } from './screens/ClaimDetailScreen';
-export { useContracts, useVariations } from './hooks/useClaims';
+export {
+  useBudgetVsForecast,
+  useClaimsMutations,
+  useClaimsRegister,
+  useContracts,
+  useVariations,
+} from './hooks/useClaims';
+export { rollupPrime, fromCents, type PrimeRollup } from './lib/prime';
+export { aud } from './lib/money';
+export type { Contract, PaymentClaim, BudgetVsForecastRow } from './data/api';

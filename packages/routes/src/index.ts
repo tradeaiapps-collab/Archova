@@ -113,6 +113,7 @@ export const webRoutes = {
   commitment: (orgSlug: string, projectId: string, commitmentId: string) =>
     `${p(orgSlug, projectId)}/commitments/${enc(commitmentId)}`,
   tmTickets: (orgSlug: string, projectId: string) => `${p(orgSlug, projectId)}/tm-tickets`,
+  changeOrders: (orgSlug: string, projectId: string) => `${p(orgSlug, projectId)}/change-orders`,
   commitmentInvoice: (orgSlug: string, projectId: string, commitmentId: string, claimId: string) =>
     `${p(orgSlug, projectId)}/commitments/${enc(commitmentId)}/invoices/${enc(claimId)}`,
   defects: (orgSlug: string, projectId: string) => `${p(orgSlug, projectId)}/defects`,
@@ -237,6 +238,10 @@ export const mobileRoutes = {
     `/project/${enc(projectId)}/meetings/${enc(meetingId)}`,
   ownerPortal: (projectId: string) => `/project/${enc(projectId)}/owner-portal`,
   photos: (projectId: string) => `/project/${enc(projectId)}/photos`,
+  changeOrders: (projectId: string) => `/project/${enc(projectId)}/change-orders`,
+  changeOrderNew: (projectId: string) => `/project/${enc(projectId)}/change-orders/new`,
+  changeOrder: (projectId: string, variationId: string) =>
+    `/project/${enc(projectId)}/change-orders/${enc(variationId)}`,
   permits: (projectId: string) => `/project/${enc(projectId)}/permits`,
   permit: (projectId: string, permitId: string) =>
     `/project/${enc(projectId)}/permits/${enc(permitId)}`,

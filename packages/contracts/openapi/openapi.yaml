@@ -18186,6 +18186,76 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/BudgetLine' }
         default: { $ref: '#/components/responses/Problem' }
+  /v1/orgs/{orgId}/projects/{projectId}/variations:
+    parameters:
+      - $ref: '#/components/parameters/OrgId'
+      - $ref: '#/components/parameters/ProjectId'
+    get:
+      operationId: listProjectVariations
+      tags: [financials]
+      x-module: financials
+      x-permission: financials.contracts.read
+      summary: Every variation (change order) on the project across its contracts, newest first. Builder staff only.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProjectVariationList' }
+        default: { $ref: '#/components/responses/Problem' }
+  /v1/orgs/{orgId}/projects/{projectId}/variations/{variationId}/files:
+    parameters:
+      - $ref: '#/components/parameters/OrgId'
+      - $ref: '#/components/parameters/ProjectId'
+      - $ref: '#/components/parameters/VariationId'
+    get:
+      operationId: listVariationFiles
+      tags: [financials]
+      x-module: financials
+      x-permission: financials.contracts.read
+      summary: Files attached to a variation, newest first.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VariationFileList' }
+        default: { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: attachVariationFile
+      tags: [financials]
+      x-module: financials
+      x-permission: financials.variations.manage
+      summary: Attach a ready file from this project to a draft or submitted variation. Attaching the same file twice is a no-op.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AttachVariationFileRequest' }
+      responses:
+        '201':
+          description: Attached
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VariationFile' }
+        default: { $ref: '#/components/responses/Problem' }
+  /v1/orgs/{orgId}/projects/{projectId}/variations/{variationId}/files/{fileId}:
+    parameters:
+      - $ref: '#/components/parameters/OrgId'
+      - $ref: '#/components/parameters/ProjectId'
+      - $ref: '#/components/parameters/VariationId'
+      - $ref: '#/components/parameters/FileId'
+    delete:
+      operationId: removeVariationFile
+      tags: [financials]
+      x-module: financials
+      x-permission: financials.variations.manage
+      summary: Take a file off a draft or submitted variation. The file itself stays in the project.
+      responses:
+        '204': { description: Removed }
+        default: { $ref: '#/components/responses/Problem' }
   /v1/orgs/{orgId}/projects/{projectId}/variations/{variationId}:
     parameters:
       - $ref: '#/components/parameters/OrgId'
@@ -34258,6 +34328,54 @@ components:
           type: array
           description: Status history, oldest first
           items: { $ref: '#/components/schemas/DefectEvent' }
+    ProjectVariation:
+      allOf:
+        - $ref: '#/components/schemas/Variation'
+        - type: object
+          required:
+            [
+              contractNumber,
+              contractTitle,
+              contractKind,
+              changeEventNumber,
+              changeEventTitle,
+              createdAt,
+              fileCount,
+            ]
+          properties:
+            contractNumber: { type: integer }
+            contractTitle: { type: string }
+            contractKind: { type: string }
+            changeEventNumber: { type: [integer, 'null'] }
+            changeEventTitle: { type: [string, 'null'] }
+            createdAt: { type: string, format: date-time }
+            fileCount: { type: integer }
+    ProjectVariationList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items: { $ref: '#/components/schemas/ProjectVariation' }
+    VariationFile:
+      type: object
+      required: [fileId, addedAt]
+      properties:
+        fileId: { type: string, pattern: '^fil_[0-9A-Za-z]{26}$' }
+        addedAt: { type: string, format: date-time }
+    VariationFileList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items: { $ref: '#/components/schemas/VariationFile' }
+    AttachVariationFileRequest:
+      type: object
+      additionalProperties: false
+      required: [fileId]
+      properties:
+        fileId: { type: string, pattern: '^fil_[0-9A-Za-z]{26}$' }
     FinancialsMoney:
       type: string
       pattern: '^\d{1,16}(\.\d{1,2})?$'

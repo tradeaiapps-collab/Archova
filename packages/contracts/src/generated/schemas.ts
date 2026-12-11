@@ -551,6 +551,11 @@ export const AssignShiftWorkersRequestSchema = z.object({
 }).strict();
 export type AssignShiftWorkersRequest = z.infer<typeof AssignShiftWorkersRequestSchema>;
 
+export const AttachVariationFileRequestSchema = z.object({
+  "fileId": z.string().regex(new RegExp("^fil_[0-9A-Za-z]{26}$")),
+}).strict();
+export type AttachVariationFileRequest = z.infer<typeof AttachVariationFileRequestSchema>;
+
 export const AttendanceSessionSchema = z.object({
   "id": z.string().regex(new RegExp("^ats_[0-9A-Za-z]{26}$")),
   "projectId": z.string(),
@@ -10434,6 +10439,40 @@ export const ProjectSustainabilitySchema = z.object({
 });
 export type ProjectSustainability = z.infer<typeof ProjectSustainabilitySchema>;
 
+export const VariationSchema = z.object({
+  "id": z.string().regex(new RegExp("^var_[0-9A-Za-z]{26}$")),
+  "contractId": z.string().regex(new RegExp("^cnt_[0-9A-Za-z]{26}$")),
+  "number": z.number().int(),
+  "title": z.string(),
+  "description": z.string().nullable(),
+  "amount": FinancialsMoneySchema,
+  "timeImpactDays": z.number().int(),
+  "status": VariationStatusSchema,
+  "claimedToDate": FinancialsMoneySchema,
+  "submittedAt": z.string().datetime({ offset: true }).nullable(),
+  "decidedAt": z.string().datetime({ offset: true }).nullable(),
+  "decisionNote": z.string().nullable(),
+  "costCodeId": z.string().regex(new RegExp("^ccd_[0-9A-Za-z]{26}$")).nullable(),
+  "changeEventId": z.string().regex(new RegExp("^chg_[0-9A-Za-z]{26}$")).nullable(),
+});
+export type Variation = z.infer<typeof VariationSchema>;
+
+export const ProjectVariationSchema = z.intersection(VariationSchema, z.object({
+  "contractNumber": z.number().int(),
+  "contractTitle": z.string(),
+  "contractKind": z.string(),
+  "changeEventNumber": z.number().int().nullable(),
+  "changeEventTitle": z.string().nullable(),
+  "createdAt": z.string().datetime({ offset: true }),
+  "fileCount": z.number().int(),
+}));
+export type ProjectVariation = z.infer<typeof ProjectVariationSchema>;
+
+export const ProjectVariationListSchema = z.object({
+  "data": z.array(ProjectVariationSchema),
+});
+export type ProjectVariationList = z.infer<typeof ProjectVariationListSchema>;
+
 export const PublicPriceBookSchema = z.object({
   "version": z.string(),
   "effectiveFrom": z.string().datetime({ offset: true }).nullable(),
@@ -13608,28 +13647,21 @@ export const UploadSchema = z.object({
 });
 export type Upload = z.infer<typeof UploadSchema>;
 
-export const VariationSchema = z.object({
-  "id": z.string().regex(new RegExp("^var_[0-9A-Za-z]{26}$")),
-  "contractId": z.string().regex(new RegExp("^cnt_[0-9A-Za-z]{26}$")),
-  "number": z.number().int(),
-  "title": z.string(),
-  "description": z.string().nullable(),
-  "amount": FinancialsMoneySchema,
-  "timeImpactDays": z.number().int(),
-  "status": VariationStatusSchema,
-  "claimedToDate": FinancialsMoneySchema,
-  "submittedAt": z.string().datetime({ offset: true }).nullable(),
-  "decidedAt": z.string().datetime({ offset: true }).nullable(),
-  "decisionNote": z.string().nullable(),
-  "costCodeId": z.string().regex(new RegExp("^ccd_[0-9A-Za-z]{26}$")).nullable(),
-  "changeEventId": z.string().regex(new RegExp("^chg_[0-9A-Za-z]{26}$")).nullable(),
-});
-export type Variation = z.infer<typeof VariationSchema>;
-
 export const VariationDecisionRequestSchema = z.object({
   "note": z.string().min(1).max(5000).optional(),
 }).strict();
 export type VariationDecisionRequest = z.infer<typeof VariationDecisionRequestSchema>;
+
+export const VariationFileSchema = z.object({
+  "fileId": z.string().regex(new RegExp("^fil_[0-9A-Za-z]{26}$")),
+  "addedAt": z.string().datetime({ offset: true }),
+});
+export type VariationFile = z.infer<typeof VariationFileSchema>;
+
+export const VariationFileListSchema = z.object({
+  "data": z.array(VariationFileSchema),
+});
+export type VariationFileList = z.infer<typeof VariationFileListSchema>;
 
 export const VariationListSchema = z.object({
   "data": z.array(VariationSchema),

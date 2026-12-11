@@ -46,4 +46,9 @@ export const ACTION_TEXT: Record<ActionKind, string> = {
   'rollcall.allClear': 'Roll call all clear',
   'rollcall.end': 'End roll call',
   'pretask.submit': 'Pre-task plan',
+  'changeOrder.create': 'New change order',
+  'changeOrder.submit': 'Send change order for decision',
+  'changeOrder.approve': 'Approve change order',
+  'changeOrder.reject': 'Reject change order',
+  'changeOrder.withdraw': 'Withdraw change order',
 };
