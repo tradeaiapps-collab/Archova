@@ -42,6 +42,10 @@ export const REPORTING_PERMISSIONS: readonly PermissionDefinition[] = [
     level: 'standard',
     orgRoles: ['member'],
   },
+  // The project dashboard: one project's counts (narrowed by that project's own tool permissions, builder staff only)
+  // and each person's own choice of cards. Any active project member holds them.
+  { key: 'reporting.project_dashboard.read', scope: 'project', tool: null, level: 'read' },
+  { key: 'reporting.project_dashboard.manage', scope: 'project', tool: null, level: 'read' },
   // The project risk register. Held per project through the coordination tool, so subcontractors and clients never
   // see the builder's risks.
   { key: 'reporting.risks.read', scope: 'project', tool: 'coordination', level: 'read' },

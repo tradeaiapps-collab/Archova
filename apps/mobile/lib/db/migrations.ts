@@ -150,6 +150,14 @@ export const MIGRATIONS: readonly string[] = [
     saved_at   TEXT NOT NULL
   ) WITHOUT ROWID;
   `,
+  // 10: the last change order list seen on each project (and its contracts), so it can be read with no signal.
+  `
+  CREATE TABLE change_order_cache (
+    project_id TEXT PRIMARY KEY,
+    payload    TEXT NOT NULL,
+    saved_at   TEXT NOT NULL
+  ) WITHOUT ROWID;
+  `,
 ];
 
 export async function migrate(db: SqlDatabase): Promise<void> {

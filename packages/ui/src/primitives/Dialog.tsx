@@ -10,6 +10,8 @@ export interface DialogProps {
   description?: ReactNode;
   /** Buttons, right-aligned. Put the primary action last. */
   footer?: ReactNode;
+  /** `wide` is for galleries that need room for several columns of content. */
+  size?: 'default' | 'wide';
   children?: ReactNode;
 }
 
@@ -17,7 +19,15 @@ export interface DialogProps {
  * Modal dialog for confirmations and short forms only (design 02 §7.5). Built on the native `<dialog>` element,
  * which gives focus trapping, Esc to close and an inert background; focus returns to the opener on close.
  */
-export function Dialog({ open, onClose, title, description, footer, children }: DialogProps) {
+export function Dialog({
+  open,
+  onClose,
+  title,
+  description,
+  footer,
+  size = 'default',
+  children,
+}: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const descId = useId();
@@ -38,7 +48,7 @@ export function Dialog({ open, onClose, title, description, footer, children }: 
   return (
     <dialog
       ref={ref}
-      className="ac-dialog"
+      className={size === 'wide' ? 'ac-dialog ac-dialog--wide' : 'ac-dialog'}
       aria-labelledby={titleId}
       aria-describedby={description ? descId : undefined}
       onCancel={(e) => {

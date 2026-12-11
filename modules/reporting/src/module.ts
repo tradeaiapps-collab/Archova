@@ -13,6 +13,7 @@ import { createTimeService } from './application/time';
 import { createIncidentAnalyticsService } from './application/incident-analytics';
 import { createRiskRegisterService } from './application/risk-register';
 import { createReportsService } from './application/reports';
+import { createProjectCardsService } from './application/projectCards';
 import type { ReportingDeps } from './application/sources';
 import { REPORTING_PERMISSIONS } from './permissions';
 
@@ -38,6 +39,7 @@ export function createReportingModule(
   const time = createTimeService(deps);
   const dbp = createDbpService(deps);
   const incidentAnalytics = createIncidentAnalyticsService(deps);
+  const projectCards = createProjectCardsService();
   return {
     definition: defineModule({ name: 'reporting', permissions: REPORTING_PERMISSIONS }),
     routes: reportingRoutes(
@@ -55,6 +57,7 @@ export function createReportingModule(
       riskRegister,
       incidentAnalytics,
       evidencePack,
+      projectCards,
     ),
     api: {
       /** Open risks by level and the risk RAG, for the project health model. */

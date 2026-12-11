@@ -28,7 +28,12 @@ export type ActionKind =
   | 'rollcall.mark'
   | 'rollcall.allClear'
   | 'rollcall.end'
-  | 'pretask.submit';
+  | 'pretask.submit'
+  | 'changeOrder.create'
+  | 'changeOrder.submit'
+  | 'changeOrder.approve'
+  | 'changeOrder.reject'
+  | 'changeOrder.withdraw';
 
 export interface QueuedAction {
   id: string;

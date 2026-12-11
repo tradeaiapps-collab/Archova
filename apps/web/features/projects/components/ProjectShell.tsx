@@ -237,6 +237,11 @@ export function projectToolGroups(
       icon: ContractsIcon,
     },
     canRead('payment_claims') && {
+      href: webRoutes.changeOrders(orgSlug, projectId),
+      label: 'Change orders',
+      icon: ContractsIcon,
+    },
+    canRead('payment_claims') && {
       href: webRoutes.tmTickets(orgSlug, projectId),
       label: 'T&M tickets',
       icon: ContractsIcon,

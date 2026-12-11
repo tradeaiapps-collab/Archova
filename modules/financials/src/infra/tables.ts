@@ -752,3 +752,14 @@ export const ownerInvoiceSources = financialsSchema.table('owner_invoice_sources
   flagsConfirmedBy: uuid('flags_confirmed_by'),
   flagsConfirmedAt: timestamp('flags_confirmed_at', { withTimezone: true }),
 });
+
+/** Files attached to a variation (change order). */
+export const variationFiles = financialsSchema.table('variation_files', {
+  id: uuid('id').primaryKey(),
+  orgId: uuid('org_id').notNull(),
+  projectId: uuid('project_id').notNull(),
+  variationId: uuid('variation_id').notNull(),
+  fileId: uuid('file_id').notNull(),
+  addedAt: timestamp('added_at', { withTimezone: true }).notNull().defaultNow(),
+  addedBy: uuid('added_by'),
+});

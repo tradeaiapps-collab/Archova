@@ -18186,6 +18186,76 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/BudgetLine' }
         default: { $ref: '#/components/responses/Problem' }
+  /v1/orgs/{orgId}/projects/{projectId}/variations:
+    parameters:
+      - $ref: '#/components/parameters/OrgId'
+      - $ref: '#/components/parameters/ProjectId'
+    get:
+      operationId: listProjectVariations
+      tags: [financials]
+      x-module: financials
+      x-permission: financials.contracts.read
+      summary: Every variation (change order) on the project across its contracts, newest first. Builder staff only.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProjectVariationList' }
+        default: { $ref: '#/components/responses/Problem' }
+  /v1/orgs/{orgId}/projects/{projectId}/variations/{variationId}/files:
+    parameters:
+      - $ref: '#/components/parameters/OrgId'
+      - $ref: '#/components/parameters/ProjectId'
+      - $ref: '#/components/parameters/VariationId'
+    get:
+      operationId: listVariationFiles
+      tags: [financials]
+      x-module: financials
+      x-permission: financials.contracts.read
+      summary: Files attached to a variation, newest first.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VariationFileList' }
+        default: { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: attachVariationFile
+      tags: [financials]
+      x-module: financials
+      x-permission: financials.variations.manage
+      summary: Attach a ready file from this project to a draft or submitted variation. Attaching the same file twice is a no-op.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AttachVariationFileRequest' }
+      responses:
+        '201':
+          description: Attached
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VariationFile' }
+        default: { $ref: '#/components/responses/Problem' }
+  /v1/orgs/{orgId}/projects/{projectId}/variations/{variationId}/files/{fileId}:
+    parameters:
+      - $ref: '#/components/parameters/OrgId'
+      - $ref: '#/components/parameters/ProjectId'
+      - $ref: '#/components/parameters/VariationId'
+      - $ref: '#/components/parameters/FileId'
+    delete:
+      operationId: removeVariationFile
+      tags: [financials]
+      x-module: financials
+      x-permission: financials.variations.manage
+      summary: Take a file off a draft or submitted variation. The file itself stays in the project.
+      responses:
+        '204': { description: Removed }
+        default: { $ref: '#/components/responses/Problem' }
   /v1/orgs/{orgId}/projects/{projectId}/variations/{variationId}:
     parameters:
       - $ref: '#/components/parameters/OrgId'
@@ -19438,6 +19508,61 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ProjectRisk' }
+        default: { $ref: '#/components/responses/Problem' }
+  /v1/orgs/{orgId}/projects/{projectId}/dashboard-summary:
+    parameters:
+      - $ref: '#/components/parameters/OrgId'
+      - $ref: '#/components/parameters/ProjectId'
+    get:
+      operationId: getProjectDashboardSummary
+      tags: [reporting]
+      x-module: platform
+      x-permission: reporting.project_dashboard.read
+      summary: What is open and overdue on one project, for its dashboard cards.
+      description: |
+        The same row the portfolio shows for the project, counted only from what the caller may read on it: a tool the
+        caller cannot read shows `restricted` and counts nothing. Builder staff only.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProjectDashboardSummary' }
+        default: { $ref: '#/components/responses/Problem' }
+  /v1/orgs/{orgId}/projects/{projectId}/dashboard-cards:
+    parameters:
+      - $ref: '#/components/parameters/OrgId'
+      - $ref: '#/components/parameters/ProjectId'
+    get:
+      operationId: getProjectDashboardCards
+      tags: [reporting]
+      x-module: platform
+      x-permission: reporting.project_dashboard.manage
+      summary: The cards the caller chose from the card library for this project. `cardIds` is null until they choose.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProjectDashboardCards' }
+        default: { $ref: '#/components/responses/Problem' }
+    put:
+      operationId: saveProjectDashboardCards
+      tags: [reporting]
+      x-module: platform
+      x-permission: reporting.project_dashboard.manage
+      summary: Save the caller's own choice of cards for this project, replacing the earlier one.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SaveProjectDashboardCardsRequest' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProjectDashboardCards' }
         default: { $ref: '#/components/responses/Problem' }
   /v1/orgs/{orgId}/projects/{projectId}/risks/summary:
     parameters:
@@ -25271,6 +25396,28 @@ components:
         ownerName: { type: [string, 'null'], maxLength: 120 }
         mitigation: { type: string, maxLength: 4000 }
         reviewDate: { type: [string, 'null'], format: date }
+    ProjectDashboardSummary:
+      type: object
+      required: [project]
+      properties:
+        project: { $ref: '#/components/schemas/PortfolioProject' }
+    ProjectDashboardCards:
+      type: object
+      required: [cardIds, updatedAt]
+      properties:
+        cardIds:
+          type: [array, 'null']
+          items: { type: string, pattern: '^[a-z][a-z0-9_]{0,63}$' }
+        updatedAt: { type: [string, 'null'], format: date-time }
+    SaveProjectDashboardCardsRequest:
+      type: object
+      additionalProperties: false
+      required: [cardIds]
+      properties:
+        cardIds:
+          type: array
+          maxItems: 60
+          items: { type: string, pattern: '^[a-z][a-z0-9_]{0,63}$' }
     ProjectRiskSummary:
       type: object
       required: [rag, open, high, medium, low, overdueReviews, top]
@@ -34258,6 +34405,54 @@ components:
           type: array
           description: Status history, oldest first
           items: { $ref: '#/components/schemas/DefectEvent' }
+    ProjectVariation:
+      allOf:
+        - $ref: '#/components/schemas/Variation'
+        - type: object
+          required:
+            [
+              contractNumber,
+              contractTitle,
+              contractKind,
+              changeEventNumber,
+              changeEventTitle,
+              createdAt,
+              fileCount,
+            ]
+          properties:
+            contractNumber: { type: integer }
+            contractTitle: { type: string }
+            contractKind: { type: string }
+            changeEventNumber: { type: [integer, 'null'] }
+            changeEventTitle: { type: [string, 'null'] }
+            createdAt: { type: string, format: date-time }
+            fileCount: { type: integer }
+    ProjectVariationList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items: { $ref: '#/components/schemas/ProjectVariation' }
+    VariationFile:
+      type: object
+      required: [fileId, addedAt]
+      properties:
+        fileId: { type: string, pattern: '^fil_[0-9A-Za-z]{26}$' }
+        addedAt: { type: string, format: date-time }
+    VariationFileList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items: { $ref: '#/components/schemas/VariationFile' }
+    AttachVariationFileRequest:
+      type: object
+      additionalProperties: false
+      required: [fileId]
+      properties:
+        fileId: { type: string, pattern: '^fil_[0-9A-Za-z]{26}$' }
     FinancialsMoney:
       type: string
       pattern: '^\d{1,16}(\.\d{1,2})?$'

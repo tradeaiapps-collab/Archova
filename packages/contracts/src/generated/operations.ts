@@ -4424,6 +4424,27 @@ export const AdjustBudgetLineParams = z.object({
   "lineId": z.string().regex(new RegExp("^bln_[0-9A-Za-z]{26}$")),
 });
 export const AdjustBudgetLineBody = s.AdjustBudgetLineRequestSchema;
+export const ListProjectVariationsParams = z.object({
+  "orgId": z.string().regex(new RegExp("^org_[0-9A-Za-z]{26}$")),
+  "projectId": z.string().regex(new RegExp("^prj_[0-9A-Za-z]{26}$")),
+});
+export const ListVariationFilesParams = z.object({
+  "orgId": z.string().regex(new RegExp("^org_[0-9A-Za-z]{26}$")),
+  "projectId": z.string().regex(new RegExp("^prj_[0-9A-Za-z]{26}$")),
+  "variationId": z.string().regex(new RegExp("^var_[0-9A-Za-z]{26}$")),
+});
+export const AttachVariationFileParams = z.object({
+  "orgId": z.string().regex(new RegExp("^org_[0-9A-Za-z]{26}$")),
+  "projectId": z.string().regex(new RegExp("^prj_[0-9A-Za-z]{26}$")),
+  "variationId": z.string().regex(new RegExp("^var_[0-9A-Za-z]{26}$")),
+});
+export const AttachVariationFileBody = s.AttachVariationFileRequestSchema;
+export const RemoveVariationFileParams = z.object({
+  "orgId": z.string().regex(new RegExp("^org_[0-9A-Za-z]{26}$")),
+  "projectId": z.string().regex(new RegExp("^prj_[0-9A-Za-z]{26}$")),
+  "variationId": z.string().regex(new RegExp("^var_[0-9A-Za-z]{26}$")),
+  "fileId": z.string().regex(new RegExp("^fil_[0-9A-Za-z]{26}$")),
+});
 export const GetVariationParams = z.object({
   "orgId": z.string().regex(new RegExp("^org_[0-9A-Za-z]{26}$")),
   "projectId": z.string().regex(new RegExp("^prj_[0-9A-Za-z]{26}$")),
@@ -4762,6 +4783,19 @@ export const CreateProjectRiskParams = z.object({
   "projectId": z.string().regex(new RegExp("^prj_[0-9A-Za-z]{26}$")),
 });
 export const CreateProjectRiskBody = s.CreateProjectRiskRequestSchema;
+export const GetProjectDashboardSummaryParams = z.object({
+  "orgId": z.string().regex(new RegExp("^org_[0-9A-Za-z]{26}$")),
+  "projectId": z.string().regex(new RegExp("^prj_[0-9A-Za-z]{26}$")),
+});
+export const GetProjectDashboardCardsParams = z.object({
+  "orgId": z.string().regex(new RegExp("^org_[0-9A-Za-z]{26}$")),
+  "projectId": z.string().regex(new RegExp("^prj_[0-9A-Za-z]{26}$")),
+});
+export const SaveProjectDashboardCardsParams = z.object({
+  "orgId": z.string().regex(new RegExp("^org_[0-9A-Za-z]{26}$")),
+  "projectId": z.string().regex(new RegExp("^prj_[0-9A-Za-z]{26}$")),
+});
+export const SaveProjectDashboardCardsBody = s.SaveProjectDashboardCardsRequestSchema;
 export const GetProjectRiskSummaryParams = z.object({
   "orgId": z.string().regex(new RegExp("^org_[0-9A-Za-z]{26}$")),
   "projectId": z.string().regex(new RegExp("^prj_[0-9A-Za-z]{26}$")),
@@ -14882,6 +14916,54 @@ export const operations = {
     query: null,
     body: AdjustBudgetLineBody,
   },
+  listProjectVariations: {
+    method: 'GET',
+    path: '/v1/orgs/{orgId}/projects/{projectId}/variations',
+    module: "financials",
+    auth: "required",
+    permission: "financials.contracts.read",
+    internal: false,
+    contentType: null,
+    params: ListProjectVariationsParams,
+    query: null,
+    body: null,
+  },
+  listVariationFiles: {
+    method: 'GET',
+    path: '/v1/orgs/{orgId}/projects/{projectId}/variations/{variationId}/files',
+    module: "financials",
+    auth: "required",
+    permission: "financials.contracts.read",
+    internal: false,
+    contentType: null,
+    params: ListVariationFilesParams,
+    query: null,
+    body: null,
+  },
+  attachVariationFile: {
+    method: 'POST',
+    path: '/v1/orgs/{orgId}/projects/{projectId}/variations/{variationId}/files',
+    module: "financials",
+    auth: "required",
+    permission: "financials.variations.manage",
+    internal: false,
+    contentType: "application/json",
+    params: AttachVariationFileParams,
+    query: null,
+    body: AttachVariationFileBody,
+  },
+  removeVariationFile: {
+    method: 'DELETE',
+    path: '/v1/orgs/{orgId}/projects/{projectId}/variations/{variationId}/files/{fileId}',
+    module: "financials",
+    auth: "required",
+    permission: "financials.variations.manage",
+    internal: false,
+    contentType: null,
+    params: RemoveVariationFileParams,
+    query: null,
+    body: null,
+  },
   getVariation: {
     method: 'GET',
     path: '/v1/orgs/{orgId}/projects/{projectId}/variations/{variationId}',
@@ -15589,6 +15671,42 @@ export const operations = {
     params: CreateProjectRiskParams,
     query: null,
     body: CreateProjectRiskBody,
+  },
+  getProjectDashboardSummary: {
+    method: 'GET',
+    path: '/v1/orgs/{orgId}/projects/{projectId}/dashboard-summary',
+    module: "platform",
+    auth: "required",
+    permission: "reporting.project_dashboard.read",
+    internal: false,
+    contentType: null,
+    params: GetProjectDashboardSummaryParams,
+    query: null,
+    body: null,
+  },
+  getProjectDashboardCards: {
+    method: 'GET',
+    path: '/v1/orgs/{orgId}/projects/{projectId}/dashboard-cards',
+    module: "platform",
+    auth: "required",
+    permission: "reporting.project_dashboard.manage",
+    internal: false,
+    contentType: null,
+    params: GetProjectDashboardCardsParams,
+    query: null,
+    body: null,
+  },
+  saveProjectDashboardCards: {
+    method: 'PUT',
+    path: '/v1/orgs/{orgId}/projects/{projectId}/dashboard-cards',
+    module: "platform",
+    auth: "required",
+    permission: "reporting.project_dashboard.manage",
+    internal: false,
+    contentType: "application/json",
+    params: SaveProjectDashboardCardsParams,
+    query: null,
+    body: SaveProjectDashboardCardsBody,
   },
   getProjectRiskSummary: {
     method: 'GET',

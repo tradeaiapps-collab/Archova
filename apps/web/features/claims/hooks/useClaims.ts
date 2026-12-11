@@ -181,6 +181,7 @@ export function useClaimsMutations(projectId: string) {
       qc.invalidateQueries({ queryKey: queryKeys.tool(orgId, projectId, 'contracts') }),
       qc.invalidateQueries({ queryKey: queryKeys.tool(orgId, projectId, 'payment-claims') }),
       qc.invalidateQueries({ queryKey: queryKeys.tool(orgId, projectId, 'cost-forecast') }),
+      qc.invalidateQueries({ queryKey: queryKeys.tool(orgId, projectId, 'change-orders') }),
     ]);
   return {
     draftSov: useMutation({

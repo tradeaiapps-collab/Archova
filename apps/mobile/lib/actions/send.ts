@@ -2,6 +2,7 @@
 import { unwrap, type ApiClient } from '@archova/api-client';
 import type { ActionSender } from './action-queue';
 import { sendPretaskPlan, type SignatureUploader } from './pretask-send';
+import { sendChangeOrderAction } from './change-order-send';
 
 export interface ActionSenderDeps {
   /** Stores a drawn signature; needed to replay a pre-task plan. */
@@ -20,6 +21,13 @@ export function createActionSender(
       case 'pretask.submit':
         if (!deps.uploadSignature) throw new Error('Signatures cannot be sent from here');
         await sendPretaskPlan(api, orgId, a, deps.uploadSignature);
+        return;
+      case 'changeOrder.create':
+      case 'changeOrder.submit':
+      case 'changeOrder.approve':
+      case 'changeOrder.reject':
+      case 'changeOrder.withdraw':
+        await sendChangeOrderAction(api, orgId, a);
         return;
       case 'submittal.respond':
         unwrap(

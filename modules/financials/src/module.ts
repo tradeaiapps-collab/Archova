@@ -8,6 +8,8 @@ import { paymentRoutes } from './api/paymentRoutes';
 import { createPaymentsService } from './application/payments';
 import { changeEventRoutes } from './api/changeEventRoutes';
 import { createChangeEventsService } from './application/changeEvents';
+import { changeOrderRoutes } from './api/changeOrderRoutes';
+import { createChangeOrdersService } from './application/changeOrders';
 import { tmTicketRoutes } from './api/tmRoutes';
 import { createTmTicketsService } from './application/tmTickets';
 import { ownerInvoiceRoutes } from './api/ownerInvoiceRoutes';
@@ -68,6 +70,11 @@ export function createFinancialsModule(services: KernelServices, deps: Financial
     access: deps.access,
     ...(deps.now ? { now: deps.now } : {}),
   });
+  const changeOrders = createChangeOrdersService({
+    access: deps.access,
+    getFile: deps.getFile,
+    ...(deps.now ? { now: deps.now } : {}),
+  });
   const directCosts = createDirectCostsService({
     access: deps.access,
     ...(deps.now ? { now: deps.now } : {}),
@@ -117,6 +124,7 @@ export function createFinancialsModule(services: KernelServices, deps: Financial
       ...directCostRoutes(services.database, directCosts),
       ...paymentRoutes(services.database, payments),
       ...changeEventRoutes(services.database, changeEvents),
+      ...changeOrderRoutes(services.database, changeOrders),
       ...tmTicketRoutes(services.database, tmTickets),
       ...ownerInvoiceRoutes(services.database, ownerInvoices),
       ...productivityRoutes(services.database, productivity),

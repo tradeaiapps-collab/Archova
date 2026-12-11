@@ -12,6 +12,7 @@ import { expoSqlDriver } from '../lib/db/expo-driver';
 import { ActionQueue } from '../lib/actions/action-queue';
 import { createActionSender } from '../lib/actions/send';
 import { PretaskCache } from '../lib/actions/pretask-cache';
+import { ChangeOrderCache } from '../lib/actions/change-order-cache';
 import { createSignatureUploader } from '../lib/platform/signature-upload';
 import { createSignInSender, SignInQueue } from '../lib/attendance/sign-in-queue';
 import { createUploadApi } from '../lib/files/api';
@@ -55,6 +56,7 @@ export interface DeviceData {
   signIns: SignInQueue;
   actions: ActionQueue;
   pretask: PretaskCache;
+  changeOrders: ChangeOrderCache;
   offline: OfflineProjects;
   sheets: SheetCache;
   rollCalls: RollCallCache;
@@ -106,6 +108,7 @@ export function DeviceDataProvider({ children }: { children: ReactNode }) {
           createActionSender(api, orgId, { uploadSignature: createSignatureUploader(api, orgId) }),
         );
         const pretask = new PretaskCache(db);
+        const changeOrders = new ChangeOrderCache(db);
         const sheets = new SheetCache(db, sheetFiles);
         const offline = new OfflineProjects(db, store, sheets);
         const engine = new SyncEngine({
@@ -153,6 +156,7 @@ export function DeviceDataProvider({ children }: { children: ReactNode }) {
             signIns,
             actions,
             pretask,
+            changeOrders,
             offline,
             sheets,
             rollCalls: new RollCallCache(db),
