@@ -252,6 +252,9 @@ export const mobileRoutes = {
     `/project/${enc(projectId)}/submittals/${enc(submittalId)}`,
   rfis: (projectId: string) => `/project/${enc(projectId)}/rfis`,
   rfi: (projectId: string, rfiId: string) => `/project/${enc(projectId)}/rfis/${enc(rfiId)}`,
+  commitments: (projectId: string) => `/project/${enc(projectId)}/commitments`,
+  commitment: (projectId: string, commitmentId: string) =>
+    `/project/${enc(projectId)}/commitments/${enc(commitmentId)}`,
   toolboxTalks: (projectId: string) => `/project/${enc(projectId)}/toolbox`,
   toolboxTalk: (projectId: string, talkId: string) =>
     `/project/${enc(projectId)}/toolbox/${enc(talkId)}`,
