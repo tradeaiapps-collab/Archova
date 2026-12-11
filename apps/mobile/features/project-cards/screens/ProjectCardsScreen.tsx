@@ -133,11 +133,12 @@ export function ProjectCardsScreen({ projectId }: { projectId: string }) {
       {shown.map((c) => {
         const on = current.includes(c.id);
         const live = previewOf(c.id, data.project);
+        const topicLabel = TOPICS.find((x) => x.id === c.topic)?.label ?? '';
         return (
           <ListItem
             key={c.id}
             title={`${on ? '✓ ' : ''}${c.title}`}
-            subtitle={`${TOPICS.find((x) => x.id === c.topic)?.label}: ${c.description}${live ? `\n${live}` : ''}`}
+            subtitle={`${topicLabel === c.title ? '' : `${topicLabel}: `}${c.description}${live ? `\n${live}` : ''}`}
             accessibilityLabel={`${c.title}, ${on ? 'on your dashboard' : 'not on your dashboard'}. Double tap to ${on ? 'remove' : 'add'}.`}
             onPress={() => setTicked(toggle(current, c.id))}
           />
