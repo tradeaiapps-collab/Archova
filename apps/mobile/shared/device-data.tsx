@@ -13,6 +13,7 @@ import { ActionQueue } from '../lib/actions/action-queue';
 import { createActionSender } from '../lib/actions/send';
 import { PretaskCache } from '../lib/actions/pretask-cache';
 import { ChangeOrderCache } from '../lib/actions/change-order-cache';
+import { ProjectCardsCache } from '../lib/actions/project-cards-cache';
 import { createSignatureUploader } from '../lib/platform/signature-upload';
 import { createSignInSender, SignInQueue } from '../lib/attendance/sign-in-queue';
 import { createUploadApi } from '../lib/files/api';
@@ -57,6 +58,7 @@ export interface DeviceData {
   actions: ActionQueue;
   pretask: PretaskCache;
   changeOrders: ChangeOrderCache;
+  projectCards: ProjectCardsCache;
   offline: OfflineProjects;
   sheets: SheetCache;
   rollCalls: RollCallCache;
@@ -109,6 +111,7 @@ export function DeviceDataProvider({ children }: { children: ReactNode }) {
         );
         const pretask = new PretaskCache(db);
         const changeOrders = new ChangeOrderCache(db);
+        const projectCards = new ProjectCardsCache(db);
         const sheets = new SheetCache(db, sheetFiles);
         const offline = new OfflineProjects(db, store, sheets);
         const engine = new SyncEngine({
@@ -157,6 +160,7 @@ export function DeviceDataProvider({ children }: { children: ReactNode }) {
             actions,
             pretask,
             changeOrders,
+            projectCards,
             offline,
             sheets,
             rollCalls: new RollCallCache(db),

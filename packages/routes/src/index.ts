@@ -238,6 +238,7 @@ export const mobileRoutes = {
     `/project/${enc(projectId)}/meetings/${enc(meetingId)}`,
   ownerPortal: (projectId: string) => `/project/${enc(projectId)}/owner-portal`,
   photos: (projectId: string) => `/project/${enc(projectId)}/photos`,
+  projectCards: (projectId: string) => `/project/${enc(projectId)}/cards`,
   changeOrders: (projectId: string) => `/project/${enc(projectId)}/change-orders`,
   changeOrderNew: (projectId: string) => `/project/${enc(projectId)}/change-orders/new`,
   changeOrder: (projectId: string, variationId: string) =>
